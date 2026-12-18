@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
 
+import '../models/vehicle.dart';
 import '../services/dni_repository.dart';
 import 'options_screen.dart';
 
 class LoadingScreen extends StatefulWidget {
   final String dni;
-  const LoadingScreen({super.key, required this.dni});
+  final CreditSimulation simulation;
+  const LoadingScreen({
+    super.key,
+    required this.dni,
+    required this.simulation,
+  });
 
   @override
   State<LoadingScreen> createState() => _LoadingScreenState();
@@ -22,12 +28,12 @@ class _LoadingScreenState extends State<LoadingScreen> {
     try {
       // Guarda el DNI y espera como mínimo 3 segundos para mostrar la carga.
       await Future.wait([
-        DniRepository().save(widget.dni),
+        DniRepository().save(widget.dni, widget.simulation),
         Future.delayed(const Duration(seconds: 3)),
       ]);
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => OptionsScreen(dni: widget.dni)),
+        MaterialPageRoute(builder: (_) => OptionsScreen(dni: widget.dni, simulation: widget.simulation)),
       );
     } catch (_) {
       if (!mounted) return;

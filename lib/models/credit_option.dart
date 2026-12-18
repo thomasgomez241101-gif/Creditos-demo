@@ -1,50 +1,37 @@
-import 'dart:math';
+/// Cantidad de cuotas fijas en las que se divide el total.
+const int kCuotas = 36;
 
 class CreditOption {
-  final String nombre;
-  final double monto;
-  final int cuotas;
-  final double tna; // tasa nominal anual, ej: 0.95 = 95%
-  final int horasAcreditacion;
+  final int dias; // plazo de acreditación en días
+  final double monto; // monto a financiar
+  final double tasa; // porcentaje directo sobre el monto, ej: 0.429 = 42,9%
 
   const CreditOption({
-    required this.nombre,
+    required this.dias,
     required this.monto,
-    required this.cuotas,
-    required this.tna,
-    required this.horasAcreditacion,
+    required this.tasa,
   });
 
-  /// Cuota fija con sistema francés.
-  double get valorCuota {
-    final i = tna / 12;
-    return (monto * i / (1 - pow(1 + i, -cuotas))).toDouble();
-  }
+  /// Interés que se suma de entrada: monto * tasa.
+  double get interes => monto * tasa;
 
-  String get acreditacion => 'En $horasAcreditacion hs';
+  /// Monto + interés.
+  double get total => monto + interes;
+
+  /// Total dividido en cuotas fijas.
+  double get valorCuota => total / kCuotas;
+
+  String get plazo => '$dias días';
+
+  /// Ej: 0.429 -> "42,9%"
+  String get tasaLabel =>
+      '${(tasa * 100).toStringAsFixed(1).replaceAll('.', ',')}%';
 }
 
-// DEMO: valores inventados, sin validez contractual.
-const demoOptions = <CreditOption>[
-  CreditOption(
-    nombre: 'Crédito Express',
-    monto: 500000,
-    cuotas: 12,
-    tna: 1.20,
-    horasAcreditacion: 24,
-  ),
-  CreditOption(
-    nombre: 'Crédito Plus',
-    monto: 1500000,
-    cuotas: 24,
-    tna: 0.95,
-    horasAcreditacion: 48,
-  ),
-  CreditOption(
-    nombre: 'Crédito Flex',
-    monto: 3000000,
-    cuotas: 36,
-    tna: 0.80,
-    horasAcreditacion: 72,
-  ),
-];
+// Plazos y tasas de la demo. Para cambiarlos, editá esta lista.
+List<CreditOption> buildDemoOptions(double monto) => [
+      CreditOption(dias: 45, monto: monto, tasa: 0.429),
+      CreditOption(dias: 60, monto: monto, tasa: 0.359),
+      CreditOption(dias: 90, monto: monto, tasa: 0.275),
+      CreditOption(dias: 120, monto: monto, tasa: 0.185),
+    ];

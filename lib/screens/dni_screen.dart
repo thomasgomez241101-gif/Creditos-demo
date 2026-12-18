@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../models/vehicle.dart';
 import 'loading_screen.dart';
 
 class DniScreen extends StatefulWidget {
-  const DniScreen({super.key});
+  final CreditSimulation simulation;
+  const DniScreen({super.key, required this.simulation});
 
   @override
   State<DniScreen> createState() => _DniScreenState();
@@ -36,7 +38,10 @@ class _DniScreenState extends State<DniScreen> {
 
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => LoadingScreen(dni: _dniController.text.trim()),
+        builder: (_) => LoadingScreen(
+          dni: _dniController.text.trim(),
+          simulation: widget.simulation,
+        ),
       ),
     );
   }
